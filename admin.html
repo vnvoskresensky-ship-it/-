@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>АрхАнгел — Админ-панель</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #e94560;
+            --accent-light: #ff6b6b;
+            --bg: #f5f7fa;
+            --card: #ffffff;
+            --text: #1a1a2e;
+            --text-muted: #6b7280;
+            --border: #e8ecf1;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+        }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        .admin-layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 25px 0;
+            position: fixed;
+            width: 260px;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .sidebar-logo {
+            padding: 0 25px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-logo-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+        }
+        .sidebar-logo-text { font-size: 18px; font-weight: 800; letter-spacing: 1px; }
+        .sidebar-logo-sub { font-size: 11px; color: #b8c5d6; margin-top: 2px; }
+
+        .nav-section { padding: 0 15px; margin-bottom: 20px; }
+        .nav-section-title {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #b8c5d6;
+            padding: 0 10px;
+            margin-bottom: 8px;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #b8c5d6;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.08); color: white; }
+        .nav-item.active { background: rgba(233,69,96,0.25); color: white; }
+        .nav-badge {
+            margin-left: auto;
+            background: var(--accent);
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .admin-profile {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.2);
+        }
+        .admin-profile-info { display: flex; align-items: center; gap: 12px; }
+        .admin-avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 14px;
+        }
+        .admin-name { font-size: 14px; font-weight: 600; }
+        .admin-role { font-size: 11px; color: #b8c5d6; }
+        .admin-logout {
+            margin-top: 10px;
+            width: 100%;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: transparent;
+            color: #b8c5d6;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .admin-logout:hover { background: rgba(255,255,255,0.1); color: white; }
+
+        .main-content { margin-left: 260px; padding: 30px; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .page-title { font-size: 28px; font-weight: 800; }
+        .page-subtitle { font-size: 14px; color: var(--text-muted); margin-top: 5px; }
+
+        .header-actions { display: flex; gap: 12px; }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary { background: linear-gradient(135deg, var(--accent), #c73e54); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(233,69,96,0.4); }
+        .btn-secondary { background: var(--card); color: var(--text); border: 2px solid var(--border); }
+        .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-info { background: var(--info); color: white; }
+        .btn-sm { padding: 6px 14px; font-size: 12px; }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+            margin-bottom: 25px;
+        }
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border-left: 4px solid var(--accent);
+            transition: transform 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-card.users { border-left-color: var(--info); }
+        .stat-card.orders { border-left-color: var(--success); }
+        .stat-card.finance { border-left-color: var(--warning); }
+        .stat-card.contracts { border-left-color: #8b5cf6; }
+        .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-value { font-size: 32px; font-weight: 800; }
+        .stat-change { font-size: 12px; margin-top: 8px; }
+        .stat-change.up { color: var(--success); }
+
+        .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .data-table th {
+            text-align: left;
+            padding: 14px 16px;
+            background: var(--bg);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        .data-table td { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+        .data-table tr:hover { background: var(--bg); }
+        .data-table tr:hover .row-actions { opacity: 1; }
+
+        .row-actions {
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .row-actions .btn { padding: 4px 10px; font-size: 11px; }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .badge-purple { background: #f3e8ff; color: #7c3aed; }
+        .badge-gray { background: #f3f4f6; color: #4b5563; }
+
+        .filters-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+        .filter-group { flex: 1; min-width: 160px; }
+        .filter-group label { font-size: 12px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px; }
+        .form-input, .form-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.2s;
+            background: white;
+        }
+        .form-input:focus, .form-select:focus { outline: none; border-color: var(--accent); }
+
+        .search-box {
+            position: relative;
+            flex: 2;
+            min-width: 250px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 10px 14px 10px 40px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        .search-box::before {
+            content: "🔍";
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+        }
+
+        .csv-import-area {
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .csv-import-area:hover, .csv-import-area.dragover {
+            border-color: var(--accent);
+            background: #fff0f2;
+        }
+        .csv-import-area .icon { font-size: 48px; margin-bottom: 15px; }
+        .csv-import-area h3 { font-size: 18px; margin-bottom: 8px; }
+        .csv-import-area p { color: var(--text-muted); font-size: 14px; }
+        .csv-import-area input[type="file"] { display: none; }
+
+        .import-results {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+        }
+        .import-results.success { background: #d1fae5; display: block; }
+        .import-results.error { background: #fee2e2; display: block; }
+
+        .progress-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-light)); border-radius: 4px; transition: width 0.5s; }
+
+        .toast {
+            position: fixed;
+            bottom: 30px; right: 30px;
+            background: var(--primary);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 3000;
+            font-size: 14px;
+            max-width: 400px;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+        .toast.warning { background: var(--warning); color: var(--text); }
+
+        .login-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, #0f3460 100%);
+        }
+        .login-card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 50px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+        }
+        .login-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .login-logo-icon {
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+        .login-logo h2 { font-size: 24px; margin-bottom: 5px; }
+        .login-logo p { color: var(--text-muted); font-size: 14px; }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+        .form-input { width: 100%; padding: 12px 15px; border: 2px solid var(--border); border-radius: 10px; font-size: 14px; }
+        .form-input:focus { outline: none; border-color: var(--accent); }
+        .login-btn { width: 100%; padding: 14px; border-radius: 10px; border: none; background: linear-gradient(135deg, var(--accent), #c73e54); color: white; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .login-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(233,69,96,0.4); }
+
+        @media (max-width: 1024px) {
+            .admin-layout { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .filters-bar { flex-direction: column; }
+            .search-box { width: 100%; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .page-section { animation: fadeIn 0.3s ease; display: none; }
+        .page-section.active { display: block; }
+
+        .detail-item { background: var(--bg); padding: 14px; border-radius: 10px; }
+        .detail-item-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .detail-item-value { font-size: 15px; font-weight: 600; }
+    
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(4px); padding: 20px; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: var(--card); border-radius: 20px; width: 100%; max-width: 800px; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 80px rgba(0,0,0,0.3); }
+        .modal-header { padding: 25px 30px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h2 { font-size: 20px; }
+        .modal-close { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--bg); cursor: pointer; font-size: 20px; transition: all 0.2s; }
+        .modal-close:hover { background: var(--accent); color: white; }
+        .modal-body { padding: 25px 30px; }
+        .user-detail-card { background: var(--bg); border-radius: 12px; padding: 20px; margin-bottom: 15px; }
+        .user-detail-card h4 { font-size: 14px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+        .user-detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .user-detail-field { background: white; padding: 12px; border-radius: 8px; }
+        .user-detail-field label { font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px; }
+        .user-detail-field span { font-size: 14px; font-weight: 600; }
+        .row-actions { display: flex; gap: 5px; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-purple { background: #e9d5ff; color: #6b21a8; }
+        .badge-gray { background: #f3f4f6; color: #4b5563; }
+        .import-results { padding: 20px; border-radius: 12px; margin-top: 15px; }
+        .import-results.success { background: #d1fae5; }
+        .import-results.error { background: #fee2e2; }
+    
+    </style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="login-page">
+    <div class="login-card">
+        <div class="login-logo">
+            <div class="login-logo-icon">🏗</div>
+            <h2>АрхАнгел</h2>
+            <p>Административная панель</p>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Email администратора</label>
+            <input type="email" class="form-input" id="adminEmail" placeholder="admin@arkhangel.ru" value="astra@kpresort-friend.ru">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Пароль</label>
+            <input type="password" class="form-input" id="adminPassword" placeholder="••••••••">
+        </div>
+        <button class="login-btn" onclick="adminLogin()">Войти в админ-панель</button>
+        <div style="text-align: center; margin-top: 15px; font-size: 12px; color: var(--text-muted);">
+            Демо: astra@kpresort-friend.ru / ArkhAngel2026!
+        </div>
+    </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" class="admin-layout" style="display: none;">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">🏗</div>
+            <div>
+                <div class="sidebar-logo-text">АРХАНГЕЛ</div>
+                <div class="sidebar-logo-sub">Админ-панель</div>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Основное</div>
+            <div class="nav-item active" onclick="showAdminPage('dashboard')" data-page="dashboard">
+                <span>📊</span> Дашборд
+            </div>
+            <div class="nav-item" onclick="showAdminPage('users')" data-page="users">
+                <span>👥</span> Пользователи
+                <span class="nav-badge" id="navBadgeUsers">0</span>
+            </div>
+            <div class="nav-item" onclick="showAdminPage('orders')" data-page="orders">
+                <span>📋</span> Заказы
+                <span class="nav-badge" id="navBadgeOrders">0</span>
+            </div>
+            <div class="nav-item" onclick="showAdminPage('contracts')" data-page="contracts">
+                <span>📝</span> Договоры
+            </div>
+            <div class="nav-item" onclick="showAdminPage('finance')" data-page="finance">
+                <span>💰</span> Финансы
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Управление</div>
+            <div class="nav-item" onclick="showAdminPage('import')" data-page="import">
+                <span>📥</span> Импорт CSV
+            </div>
+            <div class="nav-item" onclick="showAdminPage('logs')" data-page="logs">
+                <span>📋</span> Логи действий
+            </div>
+            <div class="nav-item" onclick="showAdminPage('settings')" data-page="settings">
+                <span>⚙️</span> Настройки
+            </div>
+        </div>
+
+        <div class="admin-profile">
+            <div class="admin-profile-info">
+                <div class="admin-avatar" id="adminAvatar">А</div>
+                <div>
+                    <div class="admin-name" id="adminName">Администратор</div>
+                    <div class="admin-role" id="adminRole">Super Admin</div>
+                </div>
+            </div>
+            <button class="admin-logout" onclick="adminLogout()">🚪 Выйти</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <!-- DASHBOARD -->
+        <div id="page-dashboard" class="page-section active">
+            <div class="page-header">
+                <div>
+                    <div class="page-title">Дашборд</div>
+                    <div class="page-subtitle">Обзор платформы АрхАнгел в реальном времени</div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="refreshDashboard()">🔄 Обновить</button>
+                </div>
+            </div>
+
+            <div class="stats-grid" id="dashboardStats">
+                <div class="stat-card users">
+                    <div class="stat-label">Всего пользователей</div>
+                    <div class="stat-value" id="statTotalUsers">0</div>
+                    <div class="stat-change up">↑ <span id="statCustomers">0</span> заказчиков, <span id="statExecutors">0</span> исполнителей</div>
+                </div>
+                <div class="stat-card orders">
+                    <div class="stat-label">Всего заказов</div>
+                    <div class="stat-value" id="statTotalOrders">0</div>
+                    <div class="stat-change up">↑ <span id="statOpenOrders">0</span> открытых, <span id="statInProgress">0</span> в работе</div>
+                </div>
+                <div class="stat-card finance">
+                    <div class="stat-label">Комиссия платформы</div>
+                    <div class="stat-value" id="statTotalCommission">0 ₽</div>
+                    <div class="stat-change up">↑ 5% от каждой сделки</div>
+                </div>
+                <div class="stat-card contracts">
+                    <div class="stat-label">Активные договоры</div>
+                    <div class="stat-value" id="statActiveContracts">0</div>
+                    <div class="stat-change up">↑ <span id="statTotalContracts">0</span> всего</div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 25px;">
+                <div class="card">
+                    <div class="card-title">📈 Динамика регистраций</div>
+                    <div style="height: 300px; background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 14px;">График будет здесь (данные из БД)</div>
+                </div>
+                <div class="card">
+                    <div class="card-title">🎯 Распределение по типам</div>
+                    <div style="padding: 15px 0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;"><span>Юрлица</span><span id="chartLLC">0</span></div>
+                        <div class="progress-bar" style="margin-bottom: 15px;"><div class="progress-bar-fill" id="barLLC" style="width: 0%"></div></div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;"><span>ИП</span><span id="chartIP">0</span></div>
+                        <div class="progress-bar" style="margin-bottom: 15px;"><div class="progress-bar-fill" id="barIP" style="width: 0%"></div></div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;"><span>Самозанятые</span><span id="chartSelf">0</span></div>
+                        <div class="progress-bar" style="margin-bottom: 15px;"><div class="progress-bar-fill" id="barSelf" style="width: 0%"></div></div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;"><span>Физлица</span><span id="chartInd">0</span></div>
+                        <div class="progress-bar"><div class="progress-bar-fill" id="barInd" style="width: 0%"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 25px;">
+                <div class="card-title">⏰ Последние действия</div>
+                <div id="dashboardLogs" style="font-size: 13px; color: var(--text-muted);">Загрузка...</div>
+            </div>
+        </div>
+
+        <!-- USERS -->
+        <div id="page-users" class="page-section">
+            <div class="page-header">
+                <div>
+                    <div class="page-title">Управление пользователями</div>
+                    <div class="page-subtitle">Все участники платформы</div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="showAdminPage('import')">📥 Импорт из CSV</button>
+                </div>
+            </div>
+
+            <div class="filters-bar">
+                <div class="filter-group">
+                    <label>Тип</label>
+                    <select class="form-select" id="filterUserType" onchange="loadUsers()">
+                        <option value="">Все</option>
+                        <option>Заказчик</option>
+                        <option>Исполнитель</option>
+                        <option>ИП</option>
+                        <option>Самозанятый</option>
+                        <option>Физлицо</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Статус</label>
+                    <select class="form-select" id="filterUserStatus" onchange="loadUsers()">
+                        <option value="">Все</option>
+                        <option>Активен</option>
+                        <option>На проверке</option>
+                        <option>Заблокирован</option>
+                    </select>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="searchUsers" placeholder="Поиск по имени, email, ИНН..." oninput="loadUsers()">
+                </div>
+                <button class="btn btn-secondary" onclick="loadUsers()">🔍 Найти</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>Список пользователей</span>
+                    <span style="font-size: 13px; color: var(--text-muted);" id="usersCount">0 записей</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table" id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th><th>Тип</th><th>Название / ФИО</th><th>Email</th><th>Телефон</th><th>ИНН</th><th>Статус</th><th>Дата рег.</th><th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ORDERS -->
+        <div id="page-orders" class="page-section">
+            <div class="page-header">
+                <div>
+                    <div class="page-title">Управление заказами</div>
+                    <div class="page-subtitle">Все заказы на платформе</div>
+                </div>
+            </div>
+
+            <div class="filters-bar">
+                <div class="filter-group">
+                    <label>Статус</label>
+                    <select class="form-select" id="filterOrderStatus" onchange="loadOrders()">
+                        <option value="">Все</option>
+                        <option>Открыт</option>
+                        <option>В работе</option>
+                        <option>Завершён</option>
+                        <option>Отменён</option>
+                    </select>
+                </div>
+                <button class="btn btn-secondary" onclick="loadOrders()">🔄 Обновить</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Список заказов</div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table" id="ordersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th><th>Название</th><th>Заказчик</th><th>Исполнитель</th><th>Бюджет</th><th>Статус</th><th>Дата</th><th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTRACTS -->
+        <div id="page-contracts" class="page-section">
+            <div class="page-header">
+                <div>
+                    <div class="page-title">Управление договорами</div>
+                    <div class="page-subtitle">Смарт-контракты на платформе</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">Список договоров</div>
+                <div id="contractsList">Загрузка...</div>
+            </div>
+        </div>
+
+        <!-- FINANCE -->
+        <div id="page-finance" class="page-section">
+            <div class="page-header">
+                <div>
+                    <div class="page-title">Финансовый учёт</div>
+                    <div class="page-subtitle">Комиссия платформы и все операции</div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="exportFinanceCSV()">📥 Выгрузить CSV</button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card finance">
+                    <div class="stat-label">Всего приходов</div>
+                    <div class="stat-value" id="adminFinIncome">0 ₽</div>
+                </div>
+                <div class="stat-card finance">
+                    <div class="stat-label">Всего расходов</div>
+                    <div class="stat-value" id="adminFinExpense">0 ₽</div>
+                </div>
+                <div class="stat-card users">
+                    <div class="stat-label">Комиссия платформы (5%)</div>
+                    <div class="stat-value" id="adminFinCommission">0 ₽</div>
+                </div>
+                <div class="stat-card orders">
+                    <div class="stat-label">Баланс</div>
+                    <div class="stat-value" id="adminFinBalance">0 ₽</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Все финансовые операции</div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table" id="financeTable">
+                        <thead>
+                            <tr>
+                                <th>Дата</th><th>Тип</th><th>Заказ</th><th>Сумма</th><th>Комиссия</th><th>К зачислению</th><th>Назначение</th><th>Статус</th>
+                            </tr>
+                        </thead>
+                        <tbody id="financeTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- IMPORT CSV -->
+        <div id="page-import" class="page-section">
+            <div class="page-header">
+                <div>
+                    <div class="page-title">Импорт пользователей из CSV</div>
+                    <div class="page-subtitle">Массовая регистрация участников платформы</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📥 Загрузка файла</div>
+
+                <div class="csv-import-area" id="csvDropZone" onclick="document.getElementById('csvFileInput').click()">
+                    <div class="icon">📄</div>
+                    <h3>Перетащите CSV файл сюда</h3>
+                    <p>или нажмите для выбора файла<br>Формат: UTF-8, разделитель «;»</p>
+                    <input type="file" id="csvFileInput" accept=".csv,.txt" onchange="handleCSVFile(event)">
+                </div>
+
+                <div class="import-results" id="importResults"></div>
+
+                <div style="margin-top: 25px;">
+                    <div class="card-title">📋 Требования к файлу</div>
+                    <div style="font-size: 13px; line-height: 1.8; color: var(--text-muted);">
+                        <p><b>Обязательные столбцы:</b> user_type, company_name, contact_name, phone, email, password, inn</p>
+                        <p><b>Типы участников:</b> Заказчик, Исполнитель, ИП, Самозанятый, Физлицо</p>
+                        <p><b>Кодировка:</b> UTF-8 с BOM (для корректного открытия в Excel)</p>
+                        <p><b>Разделитель:</b> точка с запятой (;)</p>
+                        <p style="margin-top: 10px;"><a href="#" onclick="downloadSampleCSV()" style="color: var(--accent);">📥 Скачать образец файла</a></p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 25px;">
+                    <div class="card-title">🔍 Предпросмотр данных</div>
+                    <div id="csvPreview" style="overflow-x: auto; font-size: 12px;">
+                        <p style="color: var(--text-muted); text-align: center; padding: 40px;">Загрузите файл для предпросмотра</p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 25px; text-align: center;">
+                    <button class="btn btn-primary" style="padding: 14px 40px; font-size: 16px;" onclick="importCSV()" id="btnImportCSV" disabled>
+                        🚀 Импортировать пользователей
+                    </button>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 10px;">
+                        Дубликаты (по email или ИНН) будут пропущены автоматически
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOGS -->
+        <div id="page-logs" class="page-section">
+            <div class="page-header">
+                <div>
+                    <div class="page-title">Логи действий</div>
+                    <div class="page-subtitle">История операций администраторов</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">Последние 100 действий</div>
+                <div id="logsContainer">Загрузка...</div>
+            </div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div id="page-settings" class="page-section">
+            <div class="page-header">
+                <div>
+                    <div class="page-title">Настройки платформы</div>
+                    <div class="page-subtitle">Комиссия, название, контакты</div>
+                </div>
+            </div>
+            <div class="card" style="max-width: 600px;">
+                <div class="card-title">⚙️ Основные параметры</div>
+                <div id="settingsContainer">Загрузка...</div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<div class="toast" id="adminToast"></div>
+
+
+    <!-- User Detail Modal -->
+    <div class="modal-overlay" id="userDetailModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Детали пользователя</h2>
+                <button class="modal-close" onclick="closeUserModal()">×</button>
+            </div>
+            <div class="modal-body" id="userDetailBody"></div>
+        </div>
+    </div>
+    
+    <!-- Edit User Modal -->
+    <div class="modal-overlay" id="editUserModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Редактирование пользователя</h2>
+                <button class="modal-close" onclick="closeEditUserModal()">×</button>
+            </div>
+            <div class="modal-body" id="editUserBody"></div>
+        </div>
+    </div>
+    
+    <script>
+const API_URL = 'api.php';
+let currentAdmin = null;
+let csvDataToImport = '';
+let currentEditingUserId = null;
+
+async function adminLogin() {
+    const email = document.getElementById('adminEmail').value;
+    const password = document.getElementById('adminPassword').value;
+    if (!email || !password) { showAdminToast('Заполните email и пароль', 'error'); return; }
+
+    const result = await apiPost('adminLogin', { email, password });
+    if (result.success) {
+        currentAdmin = result;
+        localStorage.setItem('arkhangel_admin', JSON.stringify(result));
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'grid';
+        document.getElementById('adminName').textContent = result.name;
+        document.getElementById('adminRole').textContent = result.role === 'superadmin' ? 'Super Admin' : 'Администратор';
+        document.getElementById('adminAvatar').textContent = result.name.charAt(0);
+        showAdminToast('Добро пожаловать, ' + result.name + '!', 'success');
+        refreshDashboard();
+    } else {
+        showAdminToast(result.message || 'Ошибка входа', 'error');
+    }
+}
+
+function adminLogout() {
+    currentAdmin = null;
+    localStorage.removeItem('arkhangel_admin');
+    document.getElementById('adminPanel').style.display = 'none';
+    document.getElementById('loginPage').style.display = 'flex';
+    showAdminToast('Вы вышли из системы', 'success');
+}
+
+const savedAdmin = localStorage.getItem('arkhangel_admin');
+if (savedAdmin) {
+    currentAdmin = JSON.parse(savedAdmin);
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'grid';
+    document.getElementById('adminName').textContent = currentAdmin.name;
+    document.getElementById('adminRole').textContent = currentAdmin.role === 'superadmin' ? 'Super Admin' : 'Администратор';
+    document.getElementById('adminAvatar').textContent = currentAdmin.name.charAt(0);
+    refreshDashboard();
+}
+
+function showAdminPage(pageName) {
+    document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + pageName).classList.add('active');
+    const navItem = document.querySelector('[data-page="' + pageName + '"]');
+    if (navItem) navItem.classList.add('active');
+    if (pageName === 'dashboard') refreshDashboard();
+    if (pageName === 'users') loadUsers();
+    if (pageName === 'orders') loadOrders();
+    if (pageName === 'contracts') loadContracts();
+    if (pageName === 'finance') loadFinance();
+    if (pageName === 'logs') loadLogs();
+    if (pageName === 'settings') loadSettings();
+}
+
+async function apiCall(action, params) {
+    try {
+        const url = API_URL + '?action=' + action + '&' + new URLSearchParams(params);
+        const response = await fetch(url);
+        return await response.json();
+    } catch(err) {
+        showAdminToast('Ошибка связи: ' + err.message, 'error');
+        return { error: err.message };
+    }
+}
+
+async function apiPost(action, data) {
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({}, data, { action: action }))
+        });
+        return await response.json();
+    } catch(err) {
+        showAdminToast('Ошибка связи: ' + err.message, 'error');
+        return { error: err.message };
+    }
+}
+
+async function refreshDashboard() {
+    const result = await apiCall('getAdminDashboard');
+    if (result.success) {
+        const s = result.stats;
+        document.getElementById('statTotalUsers').textContent = s.totalUsers;
+        document.getElementById('statCustomers').textContent = s.customers;
+        document.getElementById('statExecutors').textContent = s.executors;
+        document.getElementById('statTotalOrders').textContent = s.totalOrders;
+        document.getElementById('statOpenOrders').textContent = s.openOrders;
+        document.getElementById('statInProgress').textContent = s.inProgress;
+        document.getElementById('statTotalCommission').textContent = (s.totalCommission || 0).toLocaleString('ru-RU') + ' ₽';
+        document.getElementById('statActiveContracts').textContent = s.activeContracts;
+        document.getElementById('statTotalContracts').textContent = s.totalContracts;
+        document.getElementById('navBadgeUsers').textContent = s.totalUsers;
+        document.getElementById('navBadgeOrders').textContent = s.openOrders;
+        const total = s.customers + s.executors + s.selfEmployed + s.individuals + s.ip;
+        if (total > 0) {
+            document.getElementById('chartLLC').textContent = s.customers;
+            document.getElementById('barLLC').style.width = (s.customers / total * 100) + '%';
+            document.getElementById('chartIP').textContent = s.ip;
+            document.getElementById('barIP').style.width = (s.ip / total * 100) + '%';
+            document.getElementById('chartSelf').textContent = s.selfEmployed;
+            document.getElementById('barSelf').style.width = (s.selfEmployed / total * 100) + '%';
+            document.getElementById('chartInd').textContent = s.individuals;
+            document.getElementById('barInd').style.width = (s.individuals / total * 100) + '%';
+        }
+    }
+    const logs = await apiCall('getAdminLogs', { limit: 5 });
+    if (logs.success && logs.logs.length > 0) {
+        document.getElementById('dashboardLogs').innerHTML = logs.logs.map(function(l) {
+            return '<div style="padding: 8px 0; border-bottom: 1px solid var(--border);"><span style="color: var(--text-muted); font-size: 12px;">' + l.date + '</span> <b>' + l.admin_email + '</b>: ' + l.action + ' — ' + l.details + '</div>';
+        }).join('');
+    } else {
+        document.getElementById('dashboardLogs').innerHTML = '<p style="color: var(--text-muted);">Нет действий</p>';
+    }
+}
+
+async function loadUsers() {
+    const type = document.getElementById('filterUserType').value;
+    const status = document.getElementById('filterUserStatus').value;
+    const search = document.getElementById('searchUsers').value;
+    const result = await apiCall('getAllUsers', { type, status, search });
+    if (result.success) {
+        document.getElementById('usersCount').textContent = result.count + ' записей';
+        const tbody = document.getElementById('usersTableBody');
+        if (result.users.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 40px; color: var(--text-muted);">Пользователи не найдены</td></tr>';
+            return;
+        }
+        tbody.innerHTML = result.users.map(function(u) {
+            const typeBadge = { 'Заказчик': 'badge-info', 'Исполнитель': 'badge-success', 'ИП': 'badge-purple', 'Самозанятый': 'badge-warning', 'Физлицо': 'badge-gray' }[u.user_type] || 'badge-gray';
+            const statusBadge = { 'Активен': 'badge-success', 'На проверке': 'badge-warning', 'Заблокирован': 'badge-danger' }[u.status] || 'badge-gray';
+            return '<tr><td><code>' + u.user_id + '</code></td><td><span class="badge ' + typeBadge + '">' + u.user_type + '</span></td><td><b>' + u.company_name + '</b><br><span style="font-size: 12px; color: var(--text-muted);">' + u.contact_name + '</span></td><td>' + u.email + '</td><td>' + u.phone + '</td><td>' + (u.inn || '—') + '</td><td><span class="badge ' + statusBadge + '">' + u.status + '</span></td><td>' + u.reg_date + '</td><td><div class="row-actions"><button class="btn btn-sm btn-info" onclick="viewUserDetail('' + u.user_id + '')">👁</button><button class="btn btn-sm btn-purple" onclick="editUser('' + u.user_id + '')">✏️</button><button class="btn btn-sm btn-success" onclick="approveUser('' + u.user_id + '')">✓</button><button class="btn btn-sm btn-danger" onclick="deleteUser('' + u.user_id + '')">🗑</button></div></td></tr>';
+        }).join('');
+    }
+}
+
+async function viewUserDetail(userId) {
+    const result = await apiCall('getUserDetails', { userId: userId });
+    if (!result.success || !result.user) {
+        showAdminToast('Пользователь не найден', 'error');
+        return;
+    }
+    const u = result.user;
+    const typeBadge = { 'Заказчик': 'badge-info', 'Исполнитель': 'badge-success', 'ИП': 'badge-purple', 'Самозанятый': 'badge-warning', 'Физлицо': 'badge-gray' }[u.user_type] || 'badge-gray';
+    const statusBadge = { 'Активен': 'badge-success', 'На проверке': 'badge-warning', 'Заблокирован': 'badge-danger' }[u.status] || 'badge-gray';
+
+    let html = '<div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">';
+    html += '<div style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-light)); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; color: white;">' + (u.contact_name ? u.contact_name.charAt(0) : '?') + '</div>';
+    html += '<div><h3 style="font-size: 20px;">' + (u.contact_name || '—') + '</h3><p style="color: var(--text-muted);">' + (u.company_name || '—') + '</p><div style="margin-top: 5px;"><span class="badge ' + typeBadge + '">' + u.user_type + '</span> <span class="badge ' + statusBadge + '">' + u.status + '</span></div></div>';
+    html += '</div>';
+
+    html += '<div class="user-detail-card"><h4>📋 Основная информация</h4><div class="user-detail-grid">';
+    html += '<div class="user-detail-field"><label>ID</label><span><code>' + u.user_id + '</code></span></div>';
+    html += '<div class="user-detail-field"><label>Дата регистрации</label><span>' + (u.reg_date || '—') + '</span></div>';
+    html += '<div class="user-detail-field"><label>Email</label><span>' + (u.email || '—') + '</span></div>';
+    html += '<div class="user-detail-field"><label>Телефон</label><span>' + (u.phone || '—') + '</span></div>';
+    html += '</div></div>';
+
+    html += '<div class="user-detail-card"><h4>🏢 Реквизиты</h4><div class="user-detail-grid">';
+    html += '<div class="user-detail-field"><label>ИНН</label><span>' + (u.inn || '—') + '</span></div>';
+    html += '<div class="user-detail-field"><label>ОГРН</label><span>' + (u.ogrn || '—') + '</span></div>';
+    html += '<div class="user-detail-field"><label>КПП</label><span>' + (u.kpp || '—') + '</span></div>';
+    html += '<div class="user-detail-field"><label>ОКВЭД</label><span>' + (u.okved || '—') + '</span></div>';
+    html += '<div class="user-detail-field"><label>СРО</label><span>' + (u.sro_number || '—') + '</span></div>';
+    html += '<div class="user-detail-field"><label>Специализации</label><span>' + (u.specializations || '—') + '</span></div>';
+    html += '</div></div>';
+
+    html += '<div class="user-detail-card"><h4>📍 Адреса</h4><div class="user-detail-grid">';
+    html += '<div class="user-detail-field"><label>Юридический адрес</label><span>' + (u.legal_address || '—') + '</span></div>';
+    html += '<div class="user-detail-field"><label>Почтовый адрес</label><span>' + (u.postal_address || '—') + '</span></div>';
+    html += '<div class="user-detail-field"><label>Адрес регистрации</label><span>' + (u.registration_address || '—') + '</span></div>';
+    html += '</div></div>';
+
+    html += '<div class="user-detail-card"><h4>🏦 Банковские реквизиты</h4><div class="user-detail-grid">';
+    html += '<div class="user-detail-field"><label>Банк</label><span>' + (u.bank_name || '—') + '</span></div>';
+    html += '<div class="user-detail-field"><label>Расчётный счёт</label><span>' + (u.bank_account || '—') + '</span></div>';
+    html += '<div class="user-detail-field"><label>Корр. счёт</label><span>' + (u.corr_account || '—') + '</span></div>';
+    html += '<div class="user-detail-field"><label>БИК</label><span>' + (u.bik || '—') + '</span></div>';
+    html += '</div></div>';
+
+    if (u.user_type === 'Самозанятый' || u.user_type === 'Физлицо') {
+        html += '<div class="user-detail-card"><h4>🆔 Документы</h4><div class="user-detail-grid">';
+        html += '<div class="user-detail-field"><label>Паспорт</label><span>' + (u.passport || '—') + '</span></div>';
+        html += '<div class="user-detail-field"><label>Самозанятый подтверждён</label><span>' + (u.self_employed_confirmed ? '✅ Да' : '❌ Нет') + '</span></div>';
+        html += '</div></div>';
+    }
+
+    html += '<div class="user-detail-card"><h4>👤 Руководство</h4><div class="user-detail-grid">';
+    html += '<div class="user-detail-field"><label>Директор</label><span>' + (u.director_name || '—') + '</span></div>';
+    html += '<div class="user-detail-field"><label>Должность</label><span>' + (u.director_position || '—') + '</span></div>';
+    html += '<div class="user-detail-field"><label>Основание</label><span>' + (u.document_basis || '—') + '</span></div>';
+    html += '</div></div>';
+
+    html += '<div style="display: flex; gap: 10px; margin-top: 20px;">';
+    html += '<button class="btn btn-purple" onclick="editUser('' + u.user_id + ''); closeUserModal();">✏️ Редактировать</button>';
+    html += '<button class="btn btn-success" onclick="approveUser('' + u.user_id + ''); closeUserModal();">✓ Подтвердить</button>';
+    html += '<button class="btn btn-danger" onclick="deleteUser('' + u.user_id + ''); closeUserModal();">🗑 Удалить</button>';
+    html += '</div>';
+
+    document.getElementById('userDetailBody').innerHTML = html;
+    document.getElementById('userDetailModal').classList.add('active');
+}
+
+function closeUserModal() {
+    document.getElementById('userDetailModal').classList.remove('active');
+}
+
+async function editUser(userId) {
+    const result = await apiCall('getUserDetails', { userId: userId });
+    if (!result.success || !result.user) {
+        showAdminToast('Пользователь не найден', 'error');
+        return;
+    }
+    currentEditingUserId = userId;
+    const u = result.user;
+
+    let html = '<div class="form-row">';
+    html += '<div class="form-group"><label class="form-label">Тип участника</label><select class="form-select" id="editUserType"><option' + (u.user_type === 'Заказчик' ? ' selected' : '') + '>Заказчик</option><option' + (u.user_type === 'Исполнитель' ? ' selected' : '') + '>Исполнитель</option><option' + (u.user_type === 'ИП' ? ' selected' : '') + '>ИП</option><option' + (u.user_type === 'Самозанятый' ? ' selected' : '') + '>Самозанятый</option><option' + (u.user_type === 'Физлицо' ? ' selected' : '') + '>Физлицо</option></select></div>';
+    html += '<div class="form-group"><label class="form-label">Статус</label><select class="form-select" id="editUserStatus"><option' + (u.status === 'Активен' ? ' selected' : '') + '>Активен</option><option' + (u.status === 'На проверке' ? ' selected' : '') + '>На проверке</option><option' + (u.status === 'Заблокирован' ? ' selected' : '') + '>Заблокирован</option></select></div>';
+    html += '</div>';
+
+    html += '<div class="form-row">';
+    html += '<div class="form-group"><label class="form-label">Название компании / ФИО</label><input type="text" class="form-input" id="editCompanyName" value="' + (u.company_name || '') + '"></div>';
+    html += '<div class="form-group"><label class="form-label">Контактное лицо</label><input type="text" class="form-input" id="editContactName" value="' + (u.contact_name || '') + '"></div>';
+    html += '</div>';
+
+    html += '<div class="form-row">';
+    html += '<div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="editEmail" value="' + (u.email || '') + '"></div>';
+    html += '<div class="form-group"><label class="form-label">Телефон</label><input type="text" class="form-input" id="editPhone" value="' + (u.phone || '') + '"></div>';
+    html += '</div>';
+
+    html += '<div class="form-row">';
+    html += '<div class="form-group"><label class="form-label">ИНН</label><input type="text" class="form-input" id="editInn" value="' + (u.inn || '') + '"></div>';
+    html += '<div class="form-group"><label class="form-label">ОГРН</label><input type="text" class="form-input" id="editOgrn" value="' + (u.ogrn || '') + '"></div>';
+    html += '</div>';
+
+    html += '<div class="form-row">';
+    html += '<div class="form-group"><label class="form-label">КПП</label><input type="text" class="form-input" id="editKpp" value="' + (u.kpp || '') + '"></div>';
+    html += '<div class="form-group"><label class="form-label">СРО</label><input type="text" class="form-input" id="editSro" value="' + (u.sro_number || '') + '"></div>';
+    html += '</div>';
+
+    html += '<div class="form-row">';
+    html += '<div class="form-group"><label class="form-label">Юридический адрес</label><input type="text" class="form-input" id="editLegalAddress" value="' + (u.legal_address || '') + '"></div>';
+    html += '<div class="form-group"><label class="form-label">Почтовый адрес</label><input type="text" class="form-input" id="editPostalAddress" value="' + (u.postal_address || '') + '"></div>';
+    html += '</div>';
+
+    html += '<div class="form-row">';
+    html += '<div class="form-group"><label class="form-label">Банк</label><input type="text" class="form-input" id="editBankName" value="' + (u.bank_name || '') + '"></div>';
+    html += '<div class="form-group"><label class="form-label">Расчётный счёт</label><input type="text" class="form-input" id="editBankAccount" value="' + (u.bank_account || '') + '"></div>';
+    html += '</div>';
+
+    html += '<div class="form-row">';
+    html += '<div class="form-group"><label class="form-label">Корр. счёт</label><input type="text" class="form-input" id="editCorrAccount" value="' + (u.corr_account || '') + '"></div>';
+    html += '<div class="form-group"><label class="form-label">БИК</label><input type="text" class="form-input" id="editBik" value="' + (u.bik || '') + '"></div>';
+    html += '</div>';
+
+    html += '<div class="form-row">';
+    html += '<div class="form-group"><label class="form-label">Специализации</label><input type="text" class="form-input" id="editSpecializations" value="' + (u.specializations || '') + '"></div>';
+    html += '<div class="form-group"><label class="form-label">ОКВЭД</label><input type="text" class="form-input" id="editOkved" value="' + (u.okved || '') + '"></div>';
+    html += '</div>';
+
+    html += '<div class="form-row">';
+    html += '<div class="form-group"><label class="form-label">Директор</label><input type="text" class="form-input" id="editDirectorName" value="' + (u.director_name || '') + '"></div>';
+    html += '<div class="form-group"><label class="form-label">Должность</label><input type="text" class="form-input" id="editDirectorPosition" value="' + (u.director_position || '') + '"></div>';
+    html += '</div>';
+
+    html += '<div class="form-group"><label class="form-label">Профиль деятельности</label><input type="text" class="form-input" id="editProfileActivity" value="' + (u.profile_activity || '') + '"></div>';
+
+    html += '<div style="display: flex; gap: 10px; margin-top: 20px;">';
+    html += '<button class="btn btn-primary" style="flex:1;" onclick="saveUserEdit()">💾 Сохранить</button>';
+    html += '<button class="btn btn-secondary" style="flex:1;" onclick="closeEditUserModal()">❌ Отмена</button>';
+    html += '</div>';
+
+    document.getElementById('editUserBody').innerHTML = html;
+    document.getElementById('editUserModal').classList.add('active');
+}
+
+function closeEditUserModal() {
+    document.getElementById('editUserModal').classList.remove('active');
+    currentEditingUserId = null;
+}
+
+async function saveUserEdit() {
+    if (!currentEditingUserId) return;
+    const data = {
+        userId: currentEditingUserId,
+        user_type: document.getElementById('editUserType').value,
+        status: document.getElementById('editUserStatus').value,
+        company_name: document.getElementById('editCompanyName').value,
+        contact_name: document.getElementById('editContactName').value,
+        email: document.getElementById('editEmail').value,
+        phone: document.getElementById('editPhone').value,
+        inn: document.getElementById('editInn').value,
+        ogrn: document.getElementById('editOgrn').value,
+        kpp: document.getElementById('editKpp').value,
+        sro_number: document.getElementById('editSro').value,
+        legal_address: document.getElementById('editLegalAddress').value,
+        postal_address: document.getElementById('editPostalAddress').value,
+        bank_name: document.getElementById('editBankName').value,
+        bank_account: document.getElementById('editBankAccount').value,
+        corr_account: document.getElementById('editCorrAccount').value,
+        bik: document.getElementById('editBik').value,
+        specializations: document.getElementById('editSpecializations').value,
+        okved: document.getElementById('editOkved').value,
+        director_name: document.getElementById('editDirectorName').value,
+        director_position: document.getElementById('editDirectorPosition').value,
+        profile_activity: document.getElementById('editProfileActivity').value,
+        adminEmail: currentAdmin ? currentAdmin.email : 'system'
+    };
+
+    const result = await apiPost('updateUser', data);
+    if (result.success) {
+        showAdminToast('Пользователь обновлён', 'success');
+        closeEditUserModal();
+        loadUsers();
+        refreshDashboard();
+    } else {
+        showAdminToast(result.message || 'Ошибка обновления', 'error');
+    }
+}
+
+async function approveUser(userId) {
+    if (!confirm('Подтвердить пользователя?')) return;
+    const result = await apiPost('updateUserStatus', { userId: userId, status: 'Активен', adminEmail: currentAdmin ? currentAdmin.email : 'system' });
+    if (result.success) { showAdminToast('Пользователь подтверждён', 'success'); loadUsers(); refreshDashboard(); }
+}
+
+async function deleteUser(userId) {
+    if (!confirm('УДАЛИТЬ пользователя? Это необратимо!')) return;
+    const result = await apiPost('deleteUser', { userId: userId, adminEmail: currentAdmin ? currentAdmin.email : 'system' });
+    if (result.success) { showAdminToast('Пользователь удалён', 'success'); loadUsers(); refreshDashboard(); }
+}
+
+async function loadOrders() {
+    const status = document.getElementById('filterOrderStatus').value;
+    const result = await apiCall('getAllOrders', { status: status });
+    if (result.success) {
+        const tbody = document.getElementById('ordersTableBody');
+        tbody.innerHTML = result.orders.map(function(o) {
+            const statusBadge = { 'Открыт': 'badge-info', 'В работе': 'badge-warning', 'Завершён': 'badge-success', 'Отменён': 'badge-danger' }[o.status] || 'badge-gray';
+            return '<tr><td><code>' + o.order_id + '</code></td><td>' + o.title + '</td><td>' + o.customer_id + '</td><td>' + (o.executor_id || '—') + '</td><td><b>' + Number(o.budget).toLocaleString('ru-RU') + ' ₽</b></td><td><span class="badge ' + statusBadge + '">' + o.status + '</span></td><td>' + o.date + '</td><td><div class="row-actions"><button class="btn btn-sm btn-success" onclick="updateOrderStatus('' + o.order_id + '', 'В работе')">▶</button><button class="btn btn-sm btn-info" onclick="updateOrderStatus('' + o.order_id + '', 'Завершён')">✓</button><button class="btn btn-sm btn-danger" onclick="deleteOrder('' + o.order_id + '')">🗑</button></div></td></tr>';
+        }).join('');
+    }
+}
+
+async function updateOrderStatus(orderId, status) {
+    const result = await apiPost('updateOrderStatus', { orderId: orderId, newStatus: status, adminEmail: currentAdmin ? currentAdmin.email : 'system' });
+    if (result.success) { showAdminToast('Статус заказа обновлён', 'success'); loadOrders(); }
+}
+
+async function deleteOrder(orderId) {
+    if (!confirm('УДАЛИТЬ заказ?')) return;
+    const result = await apiPost('deleteOrder', { orderId: orderId, adminEmail: currentAdmin ? currentAdmin.email : 'system' });
+    if (result.success) { showAdminToast('Заказ удалён', 'success'); loadOrders(); }
+}
+
+async function loadContracts() {
+    const result = await apiCall('getAllContracts');
+    if (result.success) {
+        const container = document.getElementById('contractsList');
+        if (result.contracts.length === 0) {
+            container.innerHTML = '<p style="text-align: center; padding: 40px; color: var(--text-muted);">Договоров пока нет</p>';
+            return;
+        }
+        container.innerHTML = result.contracts.map(function(c) {
+            return '<div style="padding: 15px; background: var(--bg); border-radius: 10px; margin-bottom: 10px;"><div style="display: flex; justify-content: space-between; align-items: center;"><div><b>' + c.contract_id + '</b> — Заказ: ' + c.order_id + ' <span class="badge ' + (c.status === 'Активен' ? 'badge-success' : 'badge-warning') + '">' + c.status + '</span></div><span style="font-size: 12px; color: var(--text-muted);">' + c.created_at + '</span></div></div>';
+        }).join('');
+    }
+}
+
+async function loadFinance() {
+    const result = await apiCall('getAllFinance');
+    if (result.success) {
+        const s = result.summary;
+        document.getElementById('adminFinIncome').textContent = (s.totalIncome || 0).toLocaleString('ru-RU') + ' ₽';
+        document.getElementById('adminFinExpense').textContent = (s.totalExpense || 0).toLocaleString('ru-RU') + ' ₽';
+        document.getElementById('adminFinCommission').textContent = (s.totalCommission || 0).toLocaleString('ru-RU') + ' ₽';
+        document.getElementById('adminFinBalance').textContent = (s.balance || 0).toLocaleString('ru-RU') + ' ₽';
+        const tbody = document.getElementById('financeTableBody');
+        tbody.innerHTML = result.records.map(function(r) {
+            const typeBadge = r.type === 'Приход' ? 'badge-success' : r.type === 'Расход' ? 'badge-danger' : 'badge-info';
+            return '<tr><td>' + r.date + '</td><td><span class="badge ' + typeBadge + '">' + r.type + '</span></td><td>' + (r.order_id || '—') + '</td><td><b>' + Number(r.amount).toLocaleString('ru-RU') + ' ₽</b></td><td style="color: var(--accent);">' + Number(r.commission).toLocaleString('ru-RU') + ' ₽</td><td>' + Number(r.net_amount).toLocaleString('ru-RU') + ' ₽</td><td>' + (r.purpose || '—') + '</td><td><span class="badge badge-success">' + r.status + '</span></td></tr>';
+        }).join('');
+    }
+}
+
+function exportFinanceCSV() {
+    showAdminToast('Выгрузка CSV...', 'success');
+}
+
+function handleCSVFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        csvDataToImport = e.target.result;
+        previewCSV(csvDataToImport);
+        document.getElementById('btnImportCSV').disabled = false;
+    };
+    reader.readAsText(file, 'UTF-8');
+}
+
+function previewCSV(data) {
+    const lines = data.split('
+').filter(function(l) { return l.trim(); });
+    const headers = lines[0].split(';');
+    const previewRows = lines.slice(1, 6);
+    let html = '<table class="data-table"><thead><tr>';
+    headers.forEach(function(h) { html += '<th>' + h + '</th>'; });
+    html += '</tr></thead><tbody>';
+    previewRows.forEach(function(row) {
+        html += '<tr>';
+        row.split(';').forEach(function(cell) { html += '<td>' + cell + '</td>'; });
+        html += '</tr>';
+    });
+    html += '</tbody></table>';
+    html += '<p style="margin-top: 10px; color: var(--text-muted); font-size: 12px;">Всего строк: ' + (lines.length - 1) + ' (показано 5)</p>';
+    document.getElementById('csvPreview').innerHTML = html;
+}
+
+async function importCSV() {
+    if (!csvDataToImport) { showAdminToast('Сначала загрузите файл', 'error'); return; }
+    document.getElementById('btnImportCSV').disabled = true;
+    document.getElementById('btnImportCSV').textContent = '⏳ Импорт...';
+    const result = await apiPost('importUsersFromCSV', { csvData: csvDataToImport, adminEmail: currentAdmin ? currentAdmin.email : 'system' });
+    const resultsDiv = document.getElementById('importResults');
+    if (result.success) {
+        resultsDiv.className = 'import-results success';
+        resultsDiv.innerHTML = '<h4>✅ Импорт завершён!</h4><p><b>Импортировано:</b> ' + result.imported + ' пользователей</p><p><b>Пропущено (дубликаты):</b> ' + result.skipped + '</p>' + (result.errors.length > 0 ? '<p style="color: var(--danger);"><b>Ошибок:</b> ' + result.errors.length + '</p><ul>' + result.errors.map(function(e) { return '<li>' + e + '</li>'; }).join('') + '</ul>' : '');
+        showAdminToast('Импортировано ' + result.imported + ' пользователей!', 'success');
+        refreshDashboard();
+    } else {
+        resultsDiv.className = 'import-results error';
+        resultsDiv.innerHTML = '<h4>❌ Ошибка импорта</h4><p>' + result.message + '</p>';
+        showAdminToast(result.message, 'error');
+    }
+    document.getElementById('btnImportCSV').textContent = '🚀 Импортировать пользователей';
+}
+
+function downloadSampleCSV() {
+    const sample = 'user_type;company_name;contact_name;phone;email;password;inn;ogrn;kpp;legal_address;postal_address;bank_name;bank_account;corr_account;bik;sro_number;specializations;passport;registration_address;self_employed_confirmed;okved;profile_activity;director_name;director_position;document_basis;registration_date;okpo;okfs;status
+' +
+    'Исполнитель;ООО «Тольятти-Проект»;Трифонов Павел Николаевич;8-960-847-51-70;p_n_trifonov@mail.ru;Tolyatti2026!;6324039859;1136324006081;632401001;445004, Самарская обл., г. Тольятти, ул. Калиновая, д. 10;445004, Самарская обл., г. Тольятти, ул. Калиновая, д. 10;ООО "Банк Точка";40702810802500138404;30101810745374525104;044525104;СРО-П-019-26082009;АР, КР, КМ, ОВ, ВК, ЭОМ, ТХ, ГП;;;;71.12, 71.11, 71.2, 72.19;Архитектура и проектирование;Трифонов Павел Николаевич;Директор;Устав;17.06.2013;21229020;16;Активен
+' +
+    'Заказчик;ООО «ЖК Весна»;Жданов Алексей Николаевич;+7 (8482) 12-34-56;info@zhk-vesna.ru;Vesna2026!;6324012345;1136324012345;632401001;445000, г. Тольятти, ул. Ленина, д. 25;445000, г. Тольятти, ул. Ленина, д. 25;ПАО Сбербанк;40702810100000001234;30101810400000000225;043601001;;;41.20;Строительство жилых зданий;Жданов А.Н.;Генеральный директор;Устав;15.03.2015;12345678;16;Активен
+' +
+    'Самозанятый;Иванов Иван Иванович;Иванов Иван Иванович;+7 (999) 111-22-33;ivanov.arch@yandex.ru;Ivanov2026!;770123456789;;;;г. Москва, ул. Примерная, д. 1;Т-Банк (Тинькофф);40802810100001234567;30101810145250000974;044525974;;АР, АС;4515 123456, выдан 15.03.2010;г. Москва, ул. Примерная, д. 1, кв. 10;да;71.11;Архитектурно-строительное проектирование;;;;;;Активен';
+    const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'arkhangel_users_sample.csv';
+    link.click();
+    showAdminToast('Образец CSV скачан', 'success');
+}
+
+const dropZone = document.getElementById('csvDropZone');
+if (dropZone) {
+    dropZone.addEventListener('dragover', function(e) { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', function() { dropZone.classList.remove('dragover'); });
+    dropZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        const file = e.dataTransfer.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                csvDataToImport = ev.target.result;
+                previewCSV(csvDataToImport);
+                document.getElementById('btnImportCSV').disabled = false;
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+    });
+}
+
+async function loadLogs() {
+    const result = await apiCall('getAdminLogs', { limit: 100 });
+    if (result.success) {
+        const container = document.getElementById('logsContainer');
+        container.innerHTML = result.logs.map(function(l) {
+            return '<div style="padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 13px;"><span style="color: var(--text-muted); font-size: 12px;">' + l.date + '</span> <b>' + l.admin_email + '</b> <span class="badge badge-info">' + l.action + '</span> <span style="color: var(--text-muted);">' + l.details + '</span> <span style="color: #9ca3af; font-size: 11px;">IP: ' + l.ip + '</span></div>';
+        }).join('');
+    }
+}
+
+async function loadSettings() {
+    const result = await apiCall('getSettings');
+    if (result.success) {
+        const s = result.settings;
+        document.getElementById('settingsContainer').innerHTML = 
+            '<div class="form-group"><label class="form-label">Название платформы</label><input type="text" class="form-input" id="settingSiteName" value="' + (s.site_name || 'АрхАнгел') + '"></div>' +
+            '<div class="form-group"><label class="form-label">URL сайта</label><input type="text" class="form-input" id="settingSiteUrl" value="' + (s.site_url || '') + '"></div>' +
+            '<div class="form-group"><label class="form-label">Комиссия платформы (%)</label><input type="number" class="form-input" id="settingCommission" value="' + (s.commission_rate || '5') + '" min="0" max="50"></div>' +
+            '<div class="form-group"><label class="form-label">Email администратора</label><input type="email" class="form-input" id="settingAdminEmail" value="' + (s.admin_email || '') + '"></div>' +
+            '<div class="form-group"><label class="form-label">Макс. размер файла (байт)</label><input type="number" class="form-input" id="settingMaxFile" value="' + (s.max_file_size || '10485760') + '"></div>' +
+            '<button class="btn btn-primary" style="width: 100%; padding: 12px;" onclick="saveSettings()">💾 Сохранить настройки</button>';
+    }
+}
+
+async function saveSettings() {
+    const settings = [
+        { key: 'site_name', value: document.getElementById('settingSiteName').value },
+        { key: 'site_url', value: document.getElementById('settingSiteUrl').value },
+        { key: 'commission_rate', value: document.getElementById('settingCommission').value },
+        { key: 'admin_email', value: document.getElementById('settingAdminEmail').value },
+        { key: 'max_file_size', value: document.getElementById('settingMaxFile').value }
+    ];
+    for (const s of settings) {
+        await apiPost('updateSetting', { key: s.key, value: s.value, adminEmail: currentAdmin ? currentAdmin.email : 'system' });
+    }
+    showAdminToast('Настройки сохранены', 'success');
+}
+
+function showAdminToast(message, type) {
+    const toast = document.getElementById('adminToast');
+    toast.textContent = message;
+    toast.className = 'toast ' + (type || '');
+    toast.classList.add('show');
+    setTimeout(function() { toast.classList.remove('show'); }, 4000);
+}
+
+// Modal close on outside click
+document.getElementById('userDetailModal').addEventListener('click', function(e) {
+    if (e.target === this) closeUserModal();
+});
+document.getElementById('editUserModal').addEventListener('click', function(e) {
+    if (e.target === this) closeEditUserModal();
+});
+</script>
+</body>
+</html>
+</script>
+</body>
+</html>
